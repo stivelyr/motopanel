@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="MotoPanel is a full-screen dashboard for electric motorcycles. It connects to a universal Fardriver controller over Bluetooth and shows live speed, battery, and ride data at a glance." />
+<link rel="icon" href="data:," />
+<title>MotoPanel — Dashboard for Electric Motorcycles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --white:#111113; --surface2:#17171a; --ink:#f5f5f7; --gray:#a7a7ad; --faint:#8e8e96;
+  --line:#2c2c2e; --blue:#2997ff; --bluebtn:#0071e3; --blue-dark:#0060c9; --teal:#17c3a5; --mint:#2ce1c1;
+  --radius:22px; --shadow:0 12px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.028em;font-weight:700}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.eyebrow{font-size:14px;font-weight:600;color:var(--blue);letter-spacing:.01em;margin-bottom:14px;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.tile,.doc,.docs-index a,.specs,.sha,.tl-item{border:1px solid rgba(255,255,255,.08)}
+::selection{background:var(--blue);color:#fff}
+
+/* NAV */
+header{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(8,8,10,.8);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:16px}
+.wordmark{text-decoration:none;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.wordmark span{color:var(--teal)}
+.nav-links{display:flex;gap:28px}
+.nav-links a{text-decoration:none;font-size:13px;color:var(--ink);opacity:.85}
+.nav-links a:hover{opacity:1;color:var(--blue)}
+.nav-dl{text-decoration:none;font-size:13px;font-weight:500;background:var(--bluebtn);color:#fff;border-radius:999px;padding:8px 17px;min-height:36px;display:inline-flex;align-items:center}
+.nav-dl:hover{background:var(--blue-dark)}
+
+/* HERO */
+.hero{background:#000;color:#f5f5f7;text-align:center;padding:150px 24px 0;overflow:hidden}
+.hero .eyebrow{color:#2997ff}
+.hero h1{font-size:clamp(56px,10vw,110px);letter-spacing:-.04em}
+.hero h1 span{color:var(--mint)}
+.hero-line{font-size:clamp(18px,2.4vw,24px);line-height:1.45;color:#a1a1a6;max-width:640px;margin:24px auto 0}
+.hero-cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:500;border-radius:999px;padding:15px 32px;min-height:52px;font-size:16px;cursor:pointer;border:1px solid transparent;transition:background .2s,transform .15s;background:none;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-blue{background:var(--bluebtn);color:#fff}
+.btn-blue:hover{background:var(--blue-dark)}
+.btn-ghost{color:#2997ff}
+.btn-ghost:hover{text-decoration:underline}
+.hero-meta{margin-top:18px;font-size:13px;color:#86868b;font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.hero-stage{max-width:880px;margin:56px auto 0;background:#111113;border-radius:28px 28px 0 0;padding:38px 20px 0;will-change:transform}
+.hero-gauge{position:relative;width:min(580px,100%);margin:0 auto}
+.hero-gauge svg{width:100%;height:auto;display:block;overflow:visible}
+.arc-track{fill:none;stroke:rgba(255,255,255,.20);stroke-width:8;stroke-linecap:round}
+.arc-fill{fill:none;stroke:var(--mint);stroke-width:15;stroke-linecap:round;stroke-dasharray:496;stroke-dashoffset:496;transition:stroke-dashoffset 2.2s cubic-bezier(.22,1,.36,1) .3s}
+.hero-gauge.on .arc-fill{stroke-dashoffset:159}
+.speed{position:absolute;inset:0 14%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px}
+.speed-num{font-size:clamp(84px,16.5vw,134px);font-weight:700;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#fff}
+.speed-unit{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#a1a1a6;margin-top:14px}
+.hero-soc{padding:30px 0 32px;font-size:14px;color:#a1a1a6}
+.hero-soc b{color:var(--mint);font-weight:600}
+
+/* SECTIONS + REVEAL */
+section{padding:110px 0}
+section.white{background:#0a0a0c}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 56px}
+.sec-head.left{text-align:left;margin-left:0}
+.sec-head h2{font-size:clamp(36px,5.4vw,60px)}
+.sec-head h2 .dim{color:var(--faint)}
+.sec-head p{color:var(--gray);font-size:clamp(16px,2vw,20px);margin:18px auto 0;line-height:1.5;max-width:600px}
+.sec-head.left p{margin-left:0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal-scale{opacity:0;transform:translateY(26px) scale(.965);transition:opacity .85s ease,transform .85s cubic-bezier(.22,1,.36,1)}
+.reveal-scale.in{opacity:1;transform:none}
+
+/* BENTO */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+section.white .tile{background:var(--surface2)}
+.tile h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.tile p{color:var(--gray);font-size:15px;margin:0;line-height:1.55}
+.tile .kick{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:10px}
+.tile-sm{grid-column:span 1;min-height:150px}
+.tile-sm p{margin-top:auto;padding-top:18px}
+.tile-batt{grid-column:span 2}
+.tile-aa{grid-column:span 2}
+.batt-viz{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;margin-top:auto;padding-top:30px;width:100%}
+.batt-ring{position:relative;width:156px;height:156px;flex:none;margin:0 auto}
+.batt-ring svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.batt-ring .trk{fill:none;stroke:#2c2c2e;stroke-width:10}
+.batt-ring .fil{fill:none;stroke:var(--teal);stroke-width:10;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:85;transition:stroke-dashoffset 1s ease}
+.batt-ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);pointer-events:none;padding:18px}
+.batt-viz .src{font-size:14px;color:var(--gray);line-height:1.65;max-width:360px;margin:0 auto}
+.batt-viz .src b{color:var(--ink);font-weight:600}
+.turn-card{margin-top:auto;padding-top:26px}
+.turn-inner{background:#000;color:#fff;border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:18px}
+.turn-arrow{font-size:34px;color:var(--mint);line-height:1;font-weight:300}
+.turn-inner .d{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.turn-inner .s{font-size:13.5px;color:#a1a1a6;margin-top:3px}
+
+/* INTERACTIVE DASHBOARD (in bento) */
+.tile-dash{grid-column:span 2;grid-row:span 2;background:#0b0b0d;color:#f5f5f7;min-height:560px;transition:background .5s ease,color .5s ease}
+.tile-dash h3{color:#fff;font-size:26px;transition:color .5s}
+.tile-dash p{color:#a1a1a6}
+.tile-dash .kick{color:#2997ff}
+.tile-dash.light{background:#fff;color:#1d1d1f}
+.tile-dash.light h3{color:#1d1d1f}
+.tile-dash.light p{color:#6e6e73}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.theme-btn{flex:none;background:rgba(128,128,140,.18);color:inherit;border:1px solid rgba(128,128,140,.3);border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:38px;font-family:inherit}
+.dash-gauge{position:relative;width:min(400px,100%);margin:20px auto 0}
+.dash-gauge svg{width:100%;height:auto;display:block;overflow:visible}
+.d-arc-track{fill:none;stroke:rgba(140,140,150,.32);stroke-width:7;stroke-linecap:round}
+.d-arc-fill{fill:none;stroke:var(--mint);stroke-width:14;stroke-linecap:round;stroke-dasharray:496;stroke-dashoffset:496}
+.tile-dash.light .d-arc-fill{stroke:var(--teal)}
+.d-speed{position:absolute;inset:0 14%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px}
+.d-speed .n{font-size:clamp(62px,8.5vw,86px);font-weight:700;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.d-speed .u{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.55;margin-top:11px}
+.d-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:34px}
+.d-stat{background:rgba(128,128,140,.13);border-radius:14px;padding:11px 8px;text-align:center}
+.d-stat .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.d-stat .v{font-size:16.5px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-stat .v em{font-style:normal;color:var(--mint)}
+.tile-dash.light .d-stat .v em{color:var(--teal)}
+.src-badge{display:inline-flex;align-items:center;gap:7px;margin-top:16px;background:rgba(44,225,193,.12);border:1px solid rgba(44,225,193,.35);color:var(--mint);border-radius:999px;padding:7px 14px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tile-dash.light .src-badge{background:rgba(10,168,143,.1);border-color:rgba(10,168,143,.35);color:var(--teal)}
+.src-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.d-controls{margin-top:20px;border-top:1px solid rgba(128,128,140,.22);padding-top:18px;display:flex;flex-direction:column;gap:14px}
+.ctl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ctl-label{font-size:13px;font-weight:600;opacity:.85}
+.switch{position:relative;width:52px;height:32px;border-radius:99px;background:rgba(128,128,140,.35);border:none;cursor:pointer;flex:none;transition:background .25s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .25s}
+.switch[aria-checked="true"]{background:#30d158}
+.switch[aria-checked="true"]::after{left:23px}
+.tgl-group{display:flex;align-items:center;gap:10px;min-height:44px}
+.tgl-group .nm{font-size:13px;opacity:.75;min-width:64px}
+.mode-group{display:flex;gap:6px}
+.mode-btn{width:42px;height:38px;border-radius:11px;border:1px solid rgba(128,128,140,.35);background:transparent;color:inherit;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.mode-btn.on{background:var(--bluebtn);border-color:var(--bluebtn);color:#fff}
+.ride-btn{background:#30d158;color:#06280f;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:46px;font-family:inherit}
+.ride-btn.pause{background:#ffd60a;color:#332a00}
+.reset-btn{background:transparent;color:inherit;border:1px solid rgba(128,128,140,.4);border-radius:999px;padding:11px 20px;font-weight:600;font-size:14px;cursor:pointer;min-height:46px;font-family:inherit}
+.slider-row{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
+.slider-row input[type=range]{flex:1;accent-color:var(--blue);height:36px;cursor:pointer}
+.step-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(128,128,140,.4);background:transparent;color:inherit;font-size:19px;cursor:pointer;flex:none;line-height:1}
+.slider-val{font-family:"IBM Plex Mono",monospace;font-size:13px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.preview-note{font-size:11.5px;opacity:.5;margin-top:14px;font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+
+/* CAROUSEL */
+.carousel-sec{background:#000;color:#f5f5f7;overflow:hidden;position:relative}
+.carousel-sec .sec-head h2{color:#f5f5f7}
+.carousel-sec .sec-head p{color:#a1a1a6}
+.carousel-sec .eyebrow{color:#2997ff}
+.carousel-glow{position:absolute;left:50%;top:0;width:900px;height:500px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(44,225,193,.13),transparent);pointer-events:none;will-change:transform}
+.carousel{position:relative;max-width:880px;margin:0 auto;z-index:1}
+.viewport{overflow:hidden;border-radius:28px}
+.track{display:flex;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.slide{min-width:100%;padding:0 4px}
+.mock{background:#111113;border-radius:28px;padding:34px 30px 30px;min-height:420px;display:flex;flex-direction:column}
+.mock-tag{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#86868b;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px;margin-bottom:26px}
+.mock h3{color:#fff;font-size:clamp(24px,3.4vw,34px)}
+.mock .cap{color:#a1a1a6;font-size:16px;margin:10px 0 0;max-width:520px}
+.mock-body{margin-top:auto;padding-top:30px}
+.m-speed{text-align:center}
+.m-speed .n{font-size:clamp(96px,16vw,150px);font-weight:700;line-height:.9;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+.m-speed .u{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#86868b;margin-top:8px}
+.m-gauge{position:relative;width:min(400px,100%);margin:0 auto}
+.m-gauge svg{width:100%;height:auto;display:block;overflow:visible}
+.m-arc-track{fill:none;stroke:rgba(255,255,255,.20);stroke-width:8;stroke-linecap:round}
+.m-arc-fill{fill:none;stroke:var(--mint);stroke-width:15;stroke-linecap:round;stroke-dasharray:496;stroke-dashoffset:496}
+.m-gauge .m-speed{position:absolute;inset:0 14%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px}
+.m-gauge .m-speed .n{font-size:clamp(72px,13vw,106px)}
+.m-gauge .m-speed .u{margin-top:11px}
+.m-row{display:flex;gap:12px;flex-wrap:wrap}
+.m-chip{flex:1;min-width:130px;background:#1c1c1e;border-radius:16px;padding:16px 18px}
+.m-chip .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#86868b}
+.m-chip .v{font-size:20px;font-weight:600;color:#fff;margin-top:5px;font-variant-numeric:tabular-nums}
+.m-chip .v em{font-style:normal;color:var(--mint)}
+.m-turn{background:#1c1c1e;border-radius:16px;padding:20px 22px;display:flex;gap:18px;align-items:center}
+.m-turn .a{font-size:38px;color:var(--mint);font-weight:300;line-height:1}
+.m-turn .d{font-size:28px;font-weight:700;color:#fff;line-height:1.1}
+.m-turn .s{color:#a1a1a6;font-size:14px;margin-top:3px}
+.m-bar{height:8px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin-top:14px}
+.m-bar i{display:block;height:100%;width:42%;background:var(--mint);border-radius:99px}
+.m-set{display:flex;justify-content:space-between;align-items:center;background:#1c1c1e;border-radius:16px;padding:16px 20px;margin-bottom:10px;font-size:15px;color:#e8e8ed;gap:12px}
+.m-set .r{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mint);text-align:right}
+.m-set .r.gray{color:#86868b}
+.car-btn{position:absolute;top:42%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
+.car-btn:hover{background:rgba(255,255,255,.28)}
+.car-prev{left:-8px}.car-next{right:-8px}
+.dots{display:flex;gap:2px;justify-content:center;margin-top:20px}
+.dots button{width:30px;height:30px;border-radius:99px;border:none;background:transparent;cursor:pointer;padding:0;position:relative}
+.dots button::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.32);transition:width .3s,background .3s}
+.dots button.on::after{width:24px;background:var(--mint)}
+
+/* DOWNLOAD */
+.download{text-align:center}
+.download h2{font-size:clamp(40px,6vw,68px)}
+.download .sub{color:var(--gray);font-size:18px;max-width:540px;margin:20px auto 0;line-height:1.55}
+.download .btn{margin-top:38px}
+.specs{max-width:600px;margin:60px auto 0;text-align:left;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 28px}
+.spec{display:flex;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14.5px}
+.spec:last-child{border-bottom:none}
+.spec span{color:var(--faint);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding-top:3px;white-space:nowrap}
+.spec b{font-weight:500;text-align:right;word-break:break-all}
+.sha{max-width:600px;margin:18px auto 0;text-align:left;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 28px}
+.sha .lab{font-size:13px;font-weight:600}
+.sha code{display:block;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.7;color:var(--teal);word-break:break-all;margin-top:10px}
+.copy-btn{margin-top:14px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-weight:500;font-size:13px;cursor:pointer;min-height:44px;font-family:inherit}
+.copy-btn:hover{border-color:var(--blue);color:var(--blue)}
+.copy-msg{margin-left:10px;font-size:13px;color:var(--teal);font-weight:500}
+.sha p{font-size:13px;color:var(--faint);margin:14px 0 0}
+.warning{max-width:600px;margin:18px auto 0;text-align:left;background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.28);border-radius:var(--radius);padding:24px 28px;color:#e6d9a8;font-size:14.5px;line-height:1.6}
+.warning .lab{font-size:13px;font-weight:700;color:#ffd60a;display:block;margin-bottom:8px}
+.warning b{color:#fff3c4;font-weight:600}
+
+/* RELEASES TAB */
+.releases-toggle-wrap{margin-top:16px;display:flex;justify-content:center}
+.releases-toggle{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:12px 22px;font-size:14.5px;font-weight:600;cursor:pointer;min-height:48px;font-family:inherit;transition:border-color .2s,background .2s}
+.releases-toggle:hover{border-color:var(--blue);color:var(--blue)}
+.releases-toggle .chev{font-size:18px;line-height:1;transition:transform .3s ease;display:inline-block}
+.releases-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.releases-toggle .count{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;color:var(--faint);background:var(--surface2);border-radius:999px;padding:4px 9px}
+.releases-panel{max-width:680px;margin:0 auto;text-align:left;overflow:hidden;max-height:0;opacity:0;transition:max-height .55s cubic-bezier(.22,1,.36,1),opacity .4s ease,margin .4s ease;margin-top:0}
+.releases-panel.open{max-height:2400px;opacity:1;margin-top:28px}
+.releases-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.releases-head h3{font-size:22px}
+.releases-head p{color:var(--faint);font-size:13.5px;margin:0}
+.release-item{background:var(--white);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px;margin-bottom:14px}
+.release-item.latest{border-color:rgba(23,195,165,.45)}
+.rel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rel-title{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.rel-name{color:var(--gray);font-size:14.5px;margin-top:4px;line-height:1.5}
+.badge-latest{flex:none;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#06281e;background:var(--mint);border-radius:999px;padding:6px 11px;font-weight:600}
+.rel-meta{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--faint)}
+.rel-meta span{white-space:nowrap}
+.rel-meta b{color:var(--ink);font-weight:500}
+.rel-file{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--gray);word-break:break-all;margin-top:12px;line-height:1.6}
+.rel-note{color:var(--gray);font-size:14px;line-height:1.6;margin:14px 0 0}
+.rel-sha{margin-top:18px;background:var(--bg);border-radius:14px;padding:16px 18px}
+.rel-sha .lab{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-family:"IBM Plex Mono",monospace}
+.rel-sha code{display:block;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;color:var(--teal);word-break:break-all;margin-top:8px}
+.rel-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.rel-dl{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--bluebtn);color:#fff;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;min-height:46px}
+.rel-dl:hover{background:var(--blue-dark)}
+.rel-copy{background:var(--surface2);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-weight:500;font-size:13px;cursor:pointer;min-height:44px;font-family:inherit}
+.rel-copy:hover{border-color:var(--blue);color:var(--blue)}
+.rel-copy-msg{font-size:13px;color:var(--teal);font-weight:500}
+
+/* DOCS */
+.docs-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:64px}
+.docs-index a{text-decoration:none;background:var(--white);border-radius:18px;box-shadow:var(--shadow);padding:22px;font-size:17px;font-weight:600;display:flex;flex-direction:column;gap:6px;transition:transform .2s}
+.docs-index a:hover{transform:translateY(-2px)}
+.docs-index a span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400}
+.doc{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px;margin-bottom:16px;scroll-margin-top:80px;display:grid;grid-template-columns:1fr 1.7fr;gap:40px}
+.doc h3{font-size:26px}
+.doc .kick{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:12px;display:block}
+.doc-body p,.doc-body li{color:var(--gray);font-size:15.5px}
+.doc-body p{margin:0 0 14px}
+.doc-body ol,.doc-body ul{padding-left:20px;margin:0 0 14px}
+.doc-body li{margin:7px 0}
+.doc-body strong{color:var(--ink);font-weight:600}
+.doc-body a{color:var(--blue);text-decoration:none}
+.doc-body a:hover{text-decoration:underline}
+.doc-body .mono{font-size:.92em;color:var(--ink)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.chain span{color:var(--ink);background:var(--bg);border-radius:999px;padding:7px 13px}
+.chain em{font-style:normal;color:var(--blue);margin:0 8px}
+.note{background:var(--bg);border-radius:14px;padding:18px 20px;margin-top:20px;font-size:14.5px;color:var(--gray)}
+.note strong{color:var(--ink);font-weight:600}
+
+/* CHANGELOG */
+.timeline{max-width:880px;margin:0 auto}
+.tl-item{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:44px}
+.tl-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.tl-head .ver{font-size:38px;font-weight:700;letter-spacing:-.03em}
+.tl-head .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.tl-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:30px}
+.tl-groups h4{font-size:15px;font-weight:600;margin-bottom:12px}
+.tl-groups ul{margin:0;padding:0;list-style:none}
+.tl-groups li{color:var(--gray);font-size:14px;margin:9px 0;padding-left:16px;position:relative;line-height:1.5}
+.tl-groups li::before{content:"—";position:absolute;left:0;color:var(--faint)}
+.tl-groups .mono{font-size:.9em;color:var(--ink)}
+.tl-note{color:var(--gray);font-size:14.5px;max-width:680px;margin-top:28px;line-height:1.6}
+.tl-note strong{color:var(--ink);font-weight:600}
+.dl-link{color:var(--blue);text-decoration:none;font-weight:500;font-size:15px;display:inline-block;margin-top:22px}
+.dl-link:hover{text-decoration:underline}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(255,255,255,.08);padding:48px 0 56px}
+.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.foot p{color:var(--faint);font-size:13.5px;max-width:400px;margin:8px 0 0}
+.foot nav{display:flex;gap:24px;flex-wrap:wrap}
+.foot nav a{text-decoration:none;color:var(--gray);font-size:13.5px}
+.foot nav a:hover{color:var(--blue)}
+footer a{color:var(--blue);text-decoration:none}
+
+@media(max-width:900px){
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .tile-dash{grid-column:span 2}
+  .tile-batt,.tile-aa{grid-column:span 2}
+  .doc{grid-template-columns:1fr;gap:16px;padding:30px}
+  .tl-groups{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .d-stats{grid-template-columns:repeat(2,1fr)}
+  .car-btn{width:42px;height:42px;font-size:19px;background:rgba(18,18,20,.78);border:1px solid rgba(255,255,255,.18)}
+  .car-prev{left:10px}.car-next{right:10px}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  section{padding:64px 0}
+  .nav{min-height:52px;gap:10px}
+  .wordmark{font-size:17px}
+  .nav-dl{min-height:44px;padding:10px 18px;font-size:13.5px}
+  .hero{padding:106px 18px 0}
+  .hero h1{font-size:clamp(44px,13.5vw,56px)}
+  .hero-line{font-size:17px;margin-top:18px}
+  .hero-cta{flex-direction:column;align-items:stretch;gap:10px;margin-top:28px}
+  .hero-cta .btn{width:100%}
+  .hero-stage{margin-top:40px;padding:26px 8px 0;border-radius:22px 22px 0 0}
+  .hero-gauge{width:100%}
+  .speed-num{font-size:clamp(72px,21vw,100px)}
+  .m-gauge{width:100%}
+  .m-gauge .m-speed .n{font-size:clamp(62px,19vw,86px)}
+  .bento{grid-template-columns:1fr;gap:12px}
+  .tile-dash,.tile-batt,.tile-aa,.tile-sm{grid-column:span 1}
+  .tile{padding:24px 20px}
+  .tile-dash{min-height:0}
+  .tile-sm{min-height:0}
+  .tile-sm p{padding-top:10px}
+  .dash-gauge{width:100%}
+  .d-speed .n{font-size:clamp(54px,16.5vw,72px)}
+  .ctl-row{gap:10px}
+  .slider-row{min-width:0}
+  .slider-row input[type=range]{min-width:0;height:44px}
+  .step-btn{width:44px;height:44px}
+  .mode-btn{width:46px;height:44px}
+  .ride-btn,.reset-btn{min-height:48px;flex:1 1 40%}
+  .theme-btn{min-height:44px;padding:10px 16px}
+  .batt-viz{gap:24px;padding-top:26px}
+  .batt-ring{width:148px;height:148px}
+  .batt-ring .pct{font-size:34px}
+  .turn-inner{padding:16px;gap:14px}
+  .turn-inner .d{font-size:22px}
+  .mock{min-height:0;padding:24px 18px 22px;border-radius:22px}
+  .viewport{border-radius:22px}
+  .m-chip{min-width:118px;flex:1 1 40%}
+  .m-speed .n{font-size:clamp(80px,24vw,110px)}
+  .m-turn .d{font-size:22px}
+  .download .btn{width:100%}
+  .spec{flex-direction:column;gap:3px;padding:13px 0}
+  .spec b{text-align:left}
+  .specs{padding:6px 20px}
+  .sha,.warning{padding:20px}
+  .release-item{padding:22px 20px}
+  .rel-actions .rel-dl{flex:1 1 100%;width:100%}
+  .rel-actions .rel-copy{flex:1}
+  .docs-index{grid-template-columns:1fr;margin-bottom:40px}
+  .doc{padding:26px 20px}
+  .tl-item{padding:28px 20px}
+  .tl-head .ver{font-size:32px}
+  .foot{flex-direction:column;gap:20px}
+  footer{padding:40px 0 48px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal,.reveal-scale{opacity:1;transform:none;transition:none}
+  .arc-fill,.track,.switch,.switch::after,.releases-panel,.releases-toggle .chev{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="wordmark" href="#top">Moto<span>Panel</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#preview">Preview</a>
+      <a href="#docs">Docs</a>
+      <a href="#changelog">Changelog</a>
+    </nav>
+    <a class="nav-dl" href="#download" onclick="downloadApk(event)">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="eyebrow">MotoPanel · v1.3.60</span>
+    <h1>Moto<span>Panel</span></h1>
+    <p class="hero-line">MotoPanel is a full-screen dashboard for electric motorcycles. It connects to a universal Fardriver controller over Bluetooth and shows live speed, battery, and ride data at a glance.</p>
+    <div class="hero-cta">
+      <a class="btn btn-blue" href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">Download v25</a>
+      <a class="btn btn-ghost" href="#features">Try the live dashboard ›</a>
+    </div>
+    <div class="hero-meta">Android · 51 MB · app.motopanel.navtheme</div>
+    <div class="hero-stage" id="heroStage">
+      <div class="hero-gauge" id="gauge" aria-label="Speed 68 kilometres per hour, battery 68 percent">
+        <svg viewBox="0 0 340 205" role="img" aria-hidden="true">
+          <path class="arc-track" d="M 12 190 A 158 158 0 0 1 328 190" />
+          <path class="arc-fill" id="heroArc" d="M 12 190 A 158 158 0 0 1 328 190" />
+        </svg>
+        <div class="speed">
+          <div class="speed-num" id="speedNum">0</div>
+          <div class="speed-unit">km / h</div>
+        </div>
+      </div>
+      <div class="hero-soc">Battery · <b>68%</b></div>
+    </div>
+  </div>
+
+  <!-- FEATURES — BENTO GRID -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>Everything on one screen. <span class="dim">Nothing in your way.</span></h2>
+        <p>Live speed, battery, navigation, and media — readable at a glance, so your eyes stay on the road. The dashboard below is live: press Ride and play with it.</p>
+      </div>
+
+      <div class="bento">
+        <!-- INTERACTIVE DASHBOARD TILE -->
+        <article class="tile tile-dash" id="dashTile">
+          <div class="dash-top">
+            <div>
+              <span class="kick">Dashboard · Live preview</span>
+              <h3>Speed, front and centre.</h3>
+              <p>Live speed, gear, and ride data on a large, sunlight-readable display.</p>
+            </div>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dashboard theme">☀ Light</button>
+          </div>
+
+          <div class="dash-gauge" aria-hidden="true">
+            <svg viewBox="0 0 340 205">
+              <path class="d-arc-track" d="M 12 190 A 158 158 0 0 1 328 190" />
+              <path class="d-arc-fill" id="dashArc" d="M 12 190 A 158 158 0 0 1 328 190" />
+            </svg>
+            <div class="d-speed"><div class="n" id="dashSpeed">0</div><div class="u">km / h</div></div>
+          </div>
+
+          <div class="d-stats">
+            <div class="d-stat"><div class="k">Battery</div><div class="v"><span id="dashBatt">71</span>%</div></div>
+            <div class="d-stat"><div class="k">Voltage</div><div class="v"><span id="dashVolt">73.1</span> V</div></div>
+            <div class="d-stat"><div class="k">Current</div><div class="v"><span id="dashAmp">0.0</span> A</div></div>
+            <div class="d-stat"><div class="k">Distance</div><div class="v"><span id="dashDist">0.00</span> km</div></div>
+          </div>
+
+          <div><span class="src-badge"><i></i><span id="srcBadge">Battery source · BMS</span></span></div>
+
+          <div class="d-controls">
+            <div class="ctl-row">
+              <button class="ride-btn" id="rideBtn" type="button">▶ Ride</button>
+              <button class="reset-btn" id="resetBtn" type="button">Reset</button>
+              <div class="mode-group" role="group" aria-label="Gear mode">
+                <button class="mode-btn" type="button" data-mode="R">R</button>
+                <button class="mode-btn on" type="button" data-mode="N">N</button>
+                <button class="mode-btn" type="button" data-mode="D">D</button>
+              </div>
+            </div>
+            <div class="ctl-row">
+              <span class="ctl-label">Speed</span>
+              <div class="slider-row">
+                <button class="step-btn" id="spdDown" type="button" aria-label="Slower">−</button>
+                <input type="range" id="spdSlider" min="0" max="100" value="0" step="1" aria-label="Target speed in kilometres per hour">
+                <button class="step-btn" id="spdUp" type="button" aria-label="Faster">+</button>
+                <span class="slider-val"><span id="spdVal">0</span> km/h</span>
+              </div>
+            </div>
+            <div class="ctl-row">
+              <div class="tgl-group"><button class="switch" id="tglBms" type="button" role="switch" aria-checked="true" aria-label="BMS connected"></button><span class="nm">BMS</span></div>
+              <div class="tgl-group"><button class="switch" id="tglCan" type="button" role="switch" aria-checked="true" aria-label="Controller CAN SOC available"></button><span class="nm">CAN SOC</span></div>
+              <span class="ctl-label" style="font-weight:400;opacity:.6">Source follows the real resolver priority.</span>
+            </div>
+          </div>
+          <div class="preview-note">Interactive preview — not a screenshot</div>
+        </article>
+
+        <article class="tile tile-batt reveal-scale">
+          <span class="kick">Battery</span>
+          <h3>A percentage you can trust.</h3>
+          <p>Battery percentage from the BMS, or from the controller over CAN when the battery is connected that way. Voltage-based estimation is available as a fallback.</p>
+          <div class="batt-viz" aria-hidden="true">
+            <div class="batt-ring">
+              <svg viewBox="0 0 104 104"><circle class="trk" cx="52" cy="52" r="42"/><circle class="fil" id="battRing" cx="52" cy="52" r="42"/></svg>
+              <div class="pct"><span id="battPct">68</span>%</div>
+            </div>
+            <div class="src"><b>Source: Controller · CAN</b><br>No calibration needed when your battery reports its own charge.</div>
+          </div>
+        </article>
+
+        <article class="tile tile-aa reveal-scale">
+          <span class="kick">Android Auto</span>
+          <h3>Navigation, projected.</h3>
+          <p>Embedded Android Auto projection. MotoPanel acts as the headunit and shows the phone's navigation with a turn-by-turn overlay.</p>
+          <div class="turn-card" aria-hidden="true">
+            <div class="turn-inner">
+              <div class="turn-arrow">↰</div>
+              <div><div class="d">350 m</div><div class="s">Jl. Perancis / Jl. Raya Dadap · ETA 20:25</div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile tile-sm reveal-scale">
+          <h3>Media</h3>
+          <p>Music and media controls, with now-playing information.</p>
+        </article>
+
+        <article class="tile tile-sm reveal-scale">
+          <h3>Notifications</h3>
+          <p>Phone notifications, shown on the dashboard.</p>
+        </article>
+
+        <article class="tile tile-sm reveal-scale">
+          <h3>Trips</h3>
+          <p>Trip recording with distance, time, and route history.</p>
+        </article>
+
+        <article class="tile tile-sm reveal-scale">
+          <h3>Speed calibration</h3>
+          <p>GPS speed calibration with a reset option.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAROUSEL -->
+  <section id="preview" class="carousel-sec">
+    <div class="carousel-glow" id="carGlow" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Preview</span>
+        <h2>Made for the ride.</h2>
+        <p>Four screens, one glance each. These are design previews of the app in use — not screenshots. The dashboard slide is live, driven by the same ride simulation.</p>
+      </div>
+
+      <div class="carousel reveal" id="carousel">
+        <div class="viewport">
+          <div class="track" id="carTrack">
+            <div class="slide">
+              <div class="mock">
+                <span class="mock-tag">Preview · 01 — Dashboard · Live</span>
+                <h3>The dashboard</h3>
+                <p class="cap">Huge speed, battery with its source, gear and trip — nothing else competing for your attention.</p>
+                <div class="mock-body">
+                  <div class="m-gauge" aria-hidden="true">
+                    <svg viewBox="0 0 340 205">
+                      <path class="m-arc-track" d="M 12 190 A 158 158 0 0 1 328 190" />
+                      <path class="m-arc-fill" id="carArc" d="M 12 190 A 158 158 0 0 1 328 190" />
+                    </svg>
+                    <div class="m-speed"><div class="n" id="carSpeed">0</div><div class="u">km / h</div></div>
+                  </div>
+                  <div class="m-row" style="margin-top:26px">
+                    <div class="m-chip"><div class="k">Battery</div><div class="v"><span id="carBatt">71</span>% <em>· <span id="carSrc">BMS</span></em></div></div>
+                    <div class="m-chip"><div class="k">Mode</div><div class="v" id="carMode">N</div></div>
+                    <div class="m-chip"><div class="k">Distance</div><div class="v"><span id="carDist">0.00</span> km</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide">
+              <div class="mock">
+                <span class="mock-tag">Preview · 02 — Android Auto</span>
+                <h3>Android Auto projection</h3>
+                <p class="cap">The phone's navigation fills the screen; MotoPanel's rail adds the next turn, speed, and battery on top.</p>
+                <div class="mock-body">
+                  <div class="m-turn"><div class="a">↰</div><div><div class="d">350 m — turn left</div><div class="s">Jl. Perancis / Jl. Raya Dadap · 3 min · ETA 20:25</div></div></div>
+                  <div class="m-bar" aria-hidden="true"><i></i></div>
+                  <div class="m-row" style="margin-top:14px">
+                    <div class="m-chip"><div class="k">Speed</div><div class="v">36 km/h</div></div>
+                    <div class="m-chip"><div class="k">Battery</div><div class="v">68%</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="slide">
+              <div class="mock">
+                <span class="mock-tag">Preview · 03 — Settings</span>
+                <h3>GPS speed calibration</h3>
+                <p class="cap">Settings › Berkendara &amp; layar. Match dashboard speed to GPS at a steady pace — and reset any time.</p>
+                <div class="mock-body">
+                  <div class="m-set"><span>Koreksi GPS</span><span class="r">1.00×</span></div>
+                  <div class="m-set"><span>GPS speed</span><span class="r gray">Ride steady ≥15 km/h</span></div>
+                  <div class="m-set"><span>Samakan GPS</span><span class="r">Match ›</span></div>
+                  <div class="m-set"><span>Reset calibration</span><span class="r">1.00×</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="slide">
+              <div class="mock">
+                <span class="mock-tag">Preview · 04 — Media</span>
+                <h3>Media &amp; notifications</h3>
+                <p class="cap">Now playing and your latest messages, visible on the dashboard instead of hidden behind the projection.</p>
+                <div class="mock-body">
+                  <div class="m-set"><span>♪ Now playing</span><span class="r">❚❚</span></div>
+                  <div class="m-set"><span>WhatsApp</span><span class="r gray">New message</span></div>
+                  <div class="m-set"><span>SMS</span><span class="r gray">New message</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="car-btn car-prev" id="carPrev" type="button" aria-label="Previous slide">‹</button>
+        <button class="car-btn car-next" id="carNext" type="button" aria-label="Next slide">›</button>
+        <div class="dots" id="carDots" role="tablist" aria-label="Choose slide"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download" class="download white">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Download — Unduh</span>
+        <h2>Get MotoPanel.</h2>
+        <p class="sub">MotoPanel v1.4.0 native phase 2 — v25 test build (33 MB). Portrait Android Auto fix attempt, Navigation tab with OpenStreetMap live map + route planner, media redesign with artwork, animated borderless synced lyrics (all providers), lyrics smoothness + no-blur. Phone proof pending for portrait AA, map and lyrics smoothness. Installs over v24; if you have the old v1.3.60 installed, uninstall it first (different key/package) and back up data.</p>
+        <a class="btn btn-blue" href="#download" onclick="downloadApk(event)">Download MotoPanel v25 APK</a>
+        <div class="releases-toggle-wrap">
+          <button class="releases-toggle" id="releasesToggle" type="button" aria-expanded="false" aria-controls="releasesPanel">
+            Releases <span class="count">Latest</span> <span class="chev" aria-hidden="true">⌄</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="releases-panel" id="releasesPanel" aria-hidden="true">
+        <div class="releases-head">
+          <h3>Latest release</h3>
+          <p>Download from GitHub Releases</p>
+        </div>
+
+        <article class="release-item latest">
+          <div class="rel-top">
+            <div>
+              <div class="rel-title">v1.3.60</div>
+              <div class="rel-name">Battery + GPS + Media + Android Auto fix</div>
+            </div>
+            <span class="badge-latest">Latest</span>
+          </div>
+          <div class="rel-meta"><span>Date <b>2026-12-03</b></span><span>Size <b>51 MB</b></span><span>Platform <b>Android</b></span></div>
+          <div class="rel-file">MotoPanel-v1.3.60-battery-gps-media-aa-fix.apk</div>
+          <p class="rel-note">The combined fix: battery source priority, GPS speed correction, media binding, notifications, and the Android Auto turn-by-turn rail.</p>
+          <div class="rel-sha">
+            <span class="lab">SHA-256</span>
+            <code class="rel-sha-code">8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</code>
+          </div>
+          <div class="rel-actions">
+            <a class="rel-dl" href="#download" onclick="downloadApk(event)">Download</a>
+            <button class="rel-copy" type="button">Copy SHA-256</button>
+            <span class="rel-copy-msg" aria-live="polite"></span>
+          </div>
+        </article>
+
+        <div class="warning" style="max-width:none;margin-top:6px">
+          <span class="lab">Install warning — read first</span>
+          Patched builds are signed with a <b>new key</b>, so they <b>cannot install over the original v1.3.60</b>. Uninstall the original first — <b>app data is lost unless you back it up</b>. Patched builds install as updates over each other (same key).
+        </div>
+      </div>
+
+      <div class="specs reveal">
+        <div class="spec"><span>File</span><b class="mono" style="font-size:12.5px">MotoPanel-v1.3.60-battery-gps-media-aa-fix.apk</b></div>
+        <div class="spec"><span>Version</span><b>v1.3.60</b></div>
+        <div class="spec"><span>Size</span><b>51 MB</b></div>
+        <div class="spec"><span>Platform</span><b>Android</b></div>
+        <div class="spec"><span>Package</span><b class="mono" style="font-size:12.5px">app.motopanel.navtheme</b></div>
+        <div class="spec"><span>Repo</span><b class="mono" style="font-size:12.5px">stivelyr/motopanel</b></div>
+      </div>
+      <div class="sha reveal">
+        <span class="lab">SHA-256 — Latest combined build</span>
+        <code id="shaText">8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</code>
+        <button class="copy-btn" id="copySha" type="button">Copy SHA-256</button>
+        <span class="copy-msg" id="copyMsg"></span>
+        <p>Verify the hash after downloading, before you install.</p>
+      </div>
+      <div class="warning reveal">
+        <span class="lab">Install warning — read first</span>
+        Patched builds are signed with a <b>new key</b>, so they <b>cannot install over the original v1.3.60</b>. Uninstall the original first — <b>app data is lost unless you back it up</b>. Patched builds install as updates over each other (same key).
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCS -->
+  <section id="docs">
+    <div class="wrap">
+      <div class="sec-head left reveal">
+        <span class="eyebrow">Docs — Dokumentasi</span>
+        <h2>Documentation.</h2>
+        <p>Guides for install, battery, Android Auto, GPS calibration, and media.</p>
+      </div>
+      <nav class="docs-index reveal" aria-label="Docs index">
+        <a href="#doc-start">Getting started <span>Install · Bluetooth</span></a>
+        <a href="#doc-battery">Battery <span>Battery sources</span></a>
+        <a href="#doc-aa">Android Auto <span>Embedded projection</span></a>
+        <a href="#doc-gps">GPS calibration <span>Koreksi GPS</span></a>
+        <a href="#doc-media">Media &amp; notifications <span>Access · Sessions</span></a>
+      </nav>
+
+      <article class="doc reveal" id="doc-start">
+        <div><span class="kick">01 — Start</span><h3>Getting started</h3></div>
+        <div class="doc-body">
+          <p><strong>Install</strong></p>
+          <ol>
+            <li>Download the APK from <a href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">GitHub Releases</a>.</li>
+            <li>If you have the original v1.3.60 installed, uninstall it first (patched key differs — see the Download warning) and back up your data first.</li>
+            <li>Install the APK and grant Bluetooth, Location, and Notification Access when prompted.</li>
+          </ol>
+          <p><strong>Bluetooth pairing</strong></p>
+          <ul>
+            <li><strong>Fardriver controller:</strong> connect over BLE using the <strong>Nordic UART</strong> service. MotoPanel parses frames <span class="mono">0xE2</span> (gear / speed), <span class="mono">0xE8</span> (pack voltage + line current), <span class="mono">0xEE</span> (RPM / temps / throttle), and <span class="mono">0xF4</span> (controller SOC + motor temp).</li>
+            <li><strong>JK BMS:</strong> pair the BMS as the second Bluetooth device for dual-battery telemetry. When BMS SOC is live, it always wins — see Battery below.</li>
+            <li>Universal Fardriver support: no controller model or pack voltage is hardcoded.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="doc reveal" id="doc-battery">
+        <div><span class="kick">02 — Battery</span><h3>Battery</h3></div>
+        <div class="doc-body">
+          <div class="chain"><span>BMS SOC (JK BMS)</span><em>→</em><span>Controller SOC · CAN 0xF4</span><em>→</em><span>Voltage calibration (0xE8)</span><em>→</em><span>None</span></div>
+          <ul>
+            <li><strong>BMS first:</strong> if a JK BMS is connected and fresh, its SOC is shown. A stale BMS no longer blocks the fallback.</li>
+            <li><strong>CAN next:</strong> some batteries talk to the controller over CAN, so the controller reports SOC in frame <span class="mono">0xF4</span>. When that value is fresh and valid (0–100), MotoPanel uses it directly.</li>
+            <li><strong>Voltage last:</strong> only when there is no BMS <em>and</em> no CAN SOC does MotoPanel fall back to pack voltage (<span class="mono">0xE8</span>) with your saved empty / full limits.</li>
+          </ul>
+          <div class="note"><strong>When is calibration needed?</strong> Only in that last case — no BMS, no CAN SOC. If your battery is on CAN, calibration is not needed and the form is hidden. If calibration is needed, save your empty / full voltage limits in Settings, otherwise % will show as unavailable.</div>
+        </div>
+      </article>
+
+      <article class="doc reveal" id="doc-aa">
+        <div><span class="kick">03 — Android Auto</span><h3>Android Auto — embedded projection</h3></div>
+        <div class="doc-body">
+          <p>MotoPanel is the headunit, not a phone app running AA. It receives the phone's Android Auto projection (AAP / Open Headunit), renders that video full-screen, and draws its own panel on top.</p>
+          <ol>
+            <li>Connect your phone to the headunit and start Android Auto projection.</li>
+            <li>Start navigation in Google Maps / Waze inside AA.</li>
+            <li>The MotoPanel rail shows the turn-by-turn overlay fed from the AAP session — distance, turn direction, street, ETA — alongside speed and battery.</li>
+          </ol>
+          <ul>
+            <li>Navigation is Android Auto only — there is no standalone in-app navigation when AA is not connected.</li>
+            <li>A small speed difference vs Maps is expected: Maps shows GPS speed, MotoPanel shows controller speed.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="doc reveal" id="doc-gps">
+        <div><span class="kick">04 — GPS</span><h3>GPS speed calibration — Koreksi GPS</h3></div>
+        <div class="doc-body">
+          <p>Use this when dashboard (controller) speed disagrees with GPS speed.</p>
+          <ol>
+            <li>Ride <strong>steady at ≥15 km/h outdoors</strong> with a clear sky view.</li>
+            <li>Wait for GPS accuracy <strong>≤30 m</strong> and for MotoPanel to collect <strong>3 steady samples</strong> ("Mengumpulkan sampel").</li>
+            <li>Tap <strong>Samakan GPS</strong>. The factor is clamped to <span class="mono">0.70–1.40</span> — a real correction is usually around 0.90–1.15. Anything outside is rejected and never saved.</li>
+            <li>Compare dashboard speed vs GPS on the same steady stretch.</li>
+          </ol>
+          <div class="note"><strong>Reset:</strong> tap <strong>Reset to 1.00×</strong> in Settings &gt; Berkendara &amp; layar to clear a saved factor. Saved factors outside the valid range are reset to 1.00× on load in the fixed build.</div>
+        </div>
+      </article>
+
+      <article class="doc reveal" id="doc-media">
+        <div><span class="kick">05 — Media</span><h3>Media &amp; notifications</h3></div>
+        <div class="doc-body">
+          <ul>
+            <li><strong>Notification Access must be ON</strong> for MotoPanel in Android Settings &gt; Notifications &gt; Device &amp; app notifications / Notification Access. Without it, notifications cannot appear on the dashboard.</li>
+            <li>Media playing on the phone during projection is shown with its title and artist, with playback controls.</li>
+            <li>Notifications from apps such as WhatsApp, SMS, and email are shown on the dashboard.</li>
+            <li>Notifications shown inside Android Auto itself appear only within the Android Auto display.</li>
+            <li>If media does not appear on a fresh install, check the media-sync setting once — devices that previously saved it as off keep that saved value.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CHANGELOG -->
+  <section id="changelog" class="white" style="padding-top:90px">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Changelog — Catatan Rilis</span>
+        <h2>What changed.</h2>
+        <p>Combined battery + GPS + media / Android Auto fix, on top of the original v1.3.60. Same version number, patched builds distributed via GitHub Releases.</p>
+      </div>
+      <div class="timeline reveal">
+        <div class="tl-item">
+          <div class="tl-head">
+            <div class="ver">v1.3.60</div>
+            <span class="tag">Combined fix · 51 MB · Android</span>
+          </div>
+          <div class="tl-groups">
+            <div>
+              <h4>Battery</h4>
+              <ul>
+                <li>Parse Fardriver frame <span class="mono">0xF4</span> — controller SOC</li>
+                <li>Resolver: BMS &gt; controller &gt; voltage calibration</li>
+                <li>Stale BMS no longer blocks fallback</li>
+                <li>Projection battery pill shows controller source</li>
+                <li>No calibration needed when battery is on CAN</li>
+              </ul>
+            </div>
+            <div>
+              <h4>GPS speed</h4>
+              <ul>
+                <li>Factor clamped to <span class="mono">0.70–1.40</span></li>
+                <li>3 steady averaged samples, not a single sample</li>
+                <li>GPS accuracy must be ≤30 m</li>
+                <li>Saved 0.13× auto-heals → 1.00× on load</li>
+                <li>Reset button to 1.00×, debounced hint (no flicker)</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Media &amp; Android Auto</h4>
+              <ul>
+                <li>Turn-by-turn: <span class="mono">updateNavigation()</span> wired up, active-term fix, seed on projection show</li>
+                <li>Media: <span class="mono">bindBest()</span> accepts AAP-synced own-package session when playing / buffering with title / artist</li>
+                <li>Notifications: <span class="mono">eligible()</span> drops ongoing-only gate</li>
+                <li>Rail width 22% → 26%, cap 280 → 360 dp; viewport re-applied on size change</li>
+                <li>Media-sync preference default false → true</li>
+              </ul>
+            </div>
+          </div>
+          <p class="tl-note"><strong>Not field-tested yet.</strong> This combined build has passed code verification (battery 13/13, GPS 24/24, media/AA 25/25 checks, apksigner + zipalign pass) but has <strong>not yet been field-tested on a real bike / headunit</strong>. On your first ride, compare battery % vs the Fardriver app, and dashboard speed vs GPS.</p>
+          <p class="tl-note" style="margin-top:12px">Earlier patched builds (battery-only and battery+GPS) are superseded by this combined build. They share the same signing key, so this build installs as an update over them.</p>
+          <a class="dl-link" href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">Download this build ›</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="wordmark" href="#top" style="font-size:19px">Moto<span>Panel</span></a>
+      <p>MotoPanel is a full-screen dashboard for electric motorcycles.</p>
+      <p>By <a href="https://github.com/stivelyr" target="_blank" rel="noopener">stivelyr</a> · <a href="https://stivelyr.github.io/motopanel" target="_blank" rel="noopener">stivelyr.github.io/motopanel</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#preview">Preview</a>
+      <a href="#download">Download</a>
+      <a href="#docs">Docs</a>
+      <a href="#changelog">Changelog</a>
+      <a href="https://github.com/stivelyr/motopanel" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">Releases</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- HERO count-up + scroll-reactive gauge ---------- */
+(function(){
+  var gauge=document.getElementById('gauge'), num=document.getElementById('speedNum'),
+      arc=document.getElementById('heroArc'), stage=document.getElementById('heroStage');
+  var target=68;
+  if(REDUCE){ num.textContent=target; gauge.classList.add('on'); return; }
+  requestAnimationFrame(function(){ gauge.classList.add('on'); });
+  var start=null;
+  function tick(ts){
+    if(!start)start=ts;
+    var p=Math.min((ts-start)/1600,1), e=1-Math.pow(1-p,3);
+    num.textContent=Math.round(target*e);
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  /* Subtle scroll storytelling: gauge drifts up slightly, arc breathes with scroll */
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking)return; ticking=true;
+    requestAnimationFrame(function(){
+      var y=window.scrollY||0;
+      if(y<900){
+        stage.style.transform='translateY('+Math.min(y*0.06,36)+'px)';
+        var extra=Math.max(0,1-y/700);
+        arc.style.strokeDashoffset=(159-(extra*0)).toFixed(1);
+      }
+      ticking=false;
+    });
+  },{passive:true});
+})();
+
+/* ---------- Scroll reveals (staggered for bento tiles) ---------- */
+(function(){
+  var els=document.querySelectorAll('.reveal,.reveal-scale');
+  if(REDUCE||!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
+  document.querySelectorAll('.bento .tile').forEach(function(t,i){ t.style.transitionDelay=(i%4)*90+'ms'; });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- Carousel section subtle parallax glow ---------- */
+(function(){
+  if(REDUCE)return;
+  var glow=document.getElementById('carGlow'), sec=document.getElementById('preview');
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking)return; ticking=true;
+    requestAnimationFrame(function(){
+      var r=sec.getBoundingClientRect();
+      if(r.top<window.innerHeight&&r.bottom>0){
+        var p=(window.innerHeight-r.top)/(window.innerHeight+r.height);
+        glow.style.transform='translateX(-50%) translateY('+((p-.5)*60).toFixed(1)+'px)';
+      }
+      ticking=false;
+    });
+  },{passive:true});
+})();
+
+/* ---------- INTERACTIVE DASHBOARD SIMULATION ---------- */
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var tile=$('dashTile'), arc=$('dashArc'), slider=$('spdSlider');
+  var S={ speed:0, target:0, riding:false, mode:'N',
+          bms:true, can:true,
+          soc:{bms:71, can:68, volt:64}, dist:0, last:null, raf:null };
+  var ARC=496;
+  function source(){ return S.bms?'BMS':(S.can?'CONTROLLER':'VOLTAGE EST.'); }
+  function soc(){ return S.bms?S.soc.bms:(S.can?S.soc.can:S.soc.volt); }
+  function render(){
+    var sp=Math.round(S.speed);
+    $('dashSpeed').textContent=sp;
+    $('carSpeed').textContent=sp;
+    arc.style.strokeDashoffset=(ARC-(ARC*Math.min(sp,110)/110)).toFixed(1);
+    var carArc=$('carArc'); if(carArc)carArc.style.strokeDashoffset=arc.style.strokeDashoffset;
+    var s=Math.round(soc());
+    $('dashBatt').textContent=s; $('carBatt').textContent=s;
+    $('srcBadge').textContent='Battery source · '+source();
+    $('carSrc').textContent=source();
+    $('carMode').textContent=S.mode;
+    var amps=S.speed*0.55+(S.riding?Math.sin(Date.now()/300)*1.2:0);
+    if(S.speed<1)amps=0;
+    $('dashAmp').textContent=Math.max(0,amps).toFixed(1);
+    var volt=58+soc()*0.21-Math.max(0,amps)*0.045;
+    $('dashVolt').textContent=volt.toFixed(1);
+    $('dashDist').textContent=S.dist.toFixed(2);
+    $('carDist').textContent=S.dist.toFixed(2);
+    $('spdVal').textContent=Math.round(S.target);
+    document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.mode===S.mode); });
+  }
+  function loop(ts){
+    if(!S.last)S.last=ts;
+    var dt=Math.min((ts-S.last)/1000,.05); S.last=ts;
+    var goal=S.riding?S.target:0;
+    if(S.mode==='R')goal=-Math.min(S.target,12);
+    var diff=goal-S.speed;
+    S.speed+=diff*Math.min(1,dt*1.6);
+    if(Math.abs(S.speed)<.05&&goal===0)S.speed=0;
+    if(S.speed>0){ S.dist+=S.speed*dt/3600; var drain=S.speed*dt*0.0016; S.soc.bms=Math.max(5,S.soc.bms-drain); S.soc.can=Math.max(5,S.soc.can-drain); S.soc.volt=Math.max(5,S.soc.volt-drain); }
+    if(S.riding&&S.speed>2&&S.mode==='N')S.mode='D';
+    if(!S.riding&&Math.abs(S.speed)<.5&&S.mode==='D')S.mode='N';
+    render();
+    if(S.riding||Math.abs(S.speed)>.05){ S.raf=requestAnimationFrame(loop); }
+    else{ S.raf=null; S.last=null; render(); }
+  }
+  function kick(){ if(!S.raf){ S.last=null; S.raf=requestAnimationFrame(loop); } }
+  /* Ride / pause */
+  $('rideBtn').addEventListener('click',function(){
+    S.riding=!S.riding;
+    if(S.riding){ if(S.target<10){ S.target=68; slider.value=68; } if(S.mode==='N')S.mode='D'; this.textContent='❚❚ Pause'; this.classList.add('pause'); }
+    else{ this.textContent='▶ Ride'; this.classList.remove('pause'); }
+    if(REDUCE){ S.speed=S.riding?S.target:0; render(); return; }
+    kick();
+  });
+  $('resetBtn').addEventListener('click',function(){
+    S.riding=false; S.speed=0; S.target=0; slider.value=0; S.dist=0; S.mode='N';
+    S.soc={bms:71,can:68,volt:64};
+    var rb=$('rideBtn'); rb.textContent='▶ Ride'; rb.classList.remove('pause');
+    render();
+  });
+  /* Speed slider + steppers */
+  slider.addEventListener('input',function(){ S.target=+this.value; if(S.target>0&&!S.riding){ S.riding=true; var rb=$('rideBtn'); rb.textContent='❚❚ Pause'; rb.classList.add('pause'); if(S.mode==='N')S.mode='D'; } render(); kick(); });
+  $('spdUp').addEventListener('click',function(){ S.target=Math.min(100,S.target+5); slider.value=S.target; slider.dispatchEvent(new Event('input')); });
+  $('spdDown').addEventListener('click',function(){ S.target=Math.max(0,S.target-5); slider.value=S.target; slider.dispatchEvent(new Event('input')); });
+  /* Mode buttons */
+  document.querySelectorAll('.mode-btn').forEach(function(b){
+    b.addEventListener('click',function(){ S.mode=b.dataset.mode; render(); kick(); });
+  });
+  /* Source toggles — same priority as the real resolver */
+  function bindToggle(id,key){
+    $(id).addEventListener('click',function(){
+      var on=this.getAttribute('aria-checked')!=='true';
+      this.setAttribute('aria-checked',on); S[key]=on; render();
+    });
+  }
+  bindToggle('tglBms','bms'); bindToggle('tglCan','can');
+  /* Theme toggle */
+  $('themeBtn').addEventListener('click',function(){
+    var light=tile.classList.toggle('light');
+    this.textContent=light?'🌙 Midnight':'☀ Light';
+  });
+  /* Battery tile ring follows live SOC */
+  setInterval(function(){
+    var s=soc();
+    $('battPct').textContent=Math.round(s);
+    $('battRing').style.strokeDashoffset=(264-264*s/100).toFixed(1);
+  },600);
+  render();
+})();
+
+/* ---------- CAROUSEL: auto 5s, pause on hover/touch/focus, dots + arrows + swipe ---------- */
+(function(){
+  var root=document.getElementById('carousel'), track=document.getElementById('carTrack');
+  if(!root||!track)return;
+  var slides=track.children.length, dotsWrap=document.getElementById('carDots');
+  var idx=0, timer=null, DELAY=5000, dots=[];
+  for(var i=0;i<slides;i++){
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('aria-label','Go to slide '+(i+1));
+    (function(n){ b.addEventListener('click',function(){ go(n); restart(); }); })(i);
+    dotsWrap.appendChild(b); dots.push(b);
+  }
+  function go(n){ idx=(n+slides)%slides; track.style.transform='translateX(-'+(idx*100)+'%)'; dots.forEach(function(d,j){ d.classList.toggle('on',j===idx); }); }
+  function start(){ if(REDUCE||timer)return; timer=setInterval(function(){ go(idx+1); },DELAY); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function restart(){ stop(); start(); }
+  document.getElementById('carPrev').addEventListener('click',function(){ go(idx-1); restart(); });
+  document.getElementById('carNext').addEventListener('click',function(){ go(idx+1); restart(); });
+  root.addEventListener('mouseenter',stop); root.addEventListener('mouseleave',start);
+  root.addEventListener('focusin',stop); root.addEventListener('focusout',start);
+  var sx=null;
+  root.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; stop(); },{passive:true});
+  root.addEventListener('touchend',function(e){
+    if(sx===null)return;
+    var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));
+    sx=null; restart();
+  },{passive:true});
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+  go(0); start();
+})();
+
+/* ---------- Releases tab ---------- */
+(function(){
+  var toggle=document.getElementById('releasesToggle'), panel=document.getElementById('releasesPanel');
+  if(!toggle||!panel)return;
+  toggle.addEventListener('click',function(){
+    var open=panel.classList.toggle('open');
+    toggle.setAttribute('aria-expanded',open?'true':'false');
+    panel.setAttribute('aria-hidden',open?'false':'true');
+    if(open){ setTimeout(function(){ panel.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'nearest'}); },80); }
+  });
+  document.querySelectorAll('.release-item').forEach(function(item){
+    var btn=item.querySelector('.rel-copy'), code=item.querySelector('.rel-sha-code'), msg=item.querySelector('.rel-copy-msg');
+    if(!btn||!code)return;
+    btn.addEventListener('click',function(){
+      var text=code.textContent.trim();
+      function done(){ if(msg){ msg.textContent='Copied'; setTimeout(function(){msg.textContent='';},2500); } }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ if(msg)msg.textContent='Select the hash to copy'; }); }
+      else if(msg){ msg.textContent='Select the hash to copy'; }
+    });
+  });
+})();
+
+/* ---------- Copy SHA-256 ---------- */
+var copyBtn=document.getElementById('copySha'), copyMsg=document.getElementById('copyMsg');
+if(copyBtn){
+  copyBtn.addEventListener('click',function(){
+    var text=document.getElementById('shaText').textContent.trim();
+    function done(){ copyMsg.textContent='Copied'; setTimeout(function(){copyMsg.textContent='';},2500); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ copyMsg.textContent='Select the hash to copy'; }); }
+    else{ copyMsg.textContent='Select the hash to copy'; }
+  });
+}
+</script>
+<section class="wrap" style="padding:60px 24px"><h2>What's new in v25</h2><ul>
+<li><b>Navigation tab</b> — turn-by-turn lives there, nothing floating over projection; live OpenStreetMap map, destination search, route planner with alternatives, off-route reroute.</li>
+<li><b>Portrait Android Auto</b> — black-screen root causes addressed (stable split/surface, decoder rebind on rotate); phone proof pending.</li>
+<li><b>Media</b> — redesigned control, large artwork + blurred backdrop, seek, swipe cover/lyrics.</li>
+<li><b>Lyrics</b> — animated, borderless, synced/word lyrics, providers: BetterLyrics, Unison, YouLyPlus, lrc.red, LRCLIB, KuGou, NetEase, QQ, lyrics.ovh, Musixmatch (own key). Provider settings in Settings. v25: frame-driven smooth scroll/sweep, no blur on lines.</li>
+<li>Tests 474/474. SHA-256 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</li></ul><p id="dlStatus"></p></section>
+<script>
+async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<7;p++){const r=await fetch('downloads/MotoPanel-v25.apk.b64.part0'+p);if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/7';}
+const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));a.download='MotoPanel-v1-4-0-native-phase2-v25-debug.apk';a.click();if(st)st.textContent='Download started. SHA-256: 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5';
+}catch(err){if(st)st.textContent='Download failed — please retry.';}}
+</script></body>
+</html>
