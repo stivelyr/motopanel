@@ -17,4 +17,4 @@ Package `app.motopanel.navtheme.fieldtest` — installs over v25. Old v1.3.60 us
 - v25 lyrics: frame-driven smooth scroll/sweep, no blur on lines — smoothness phone proof pending
 - v26: portrait AA smaller — 45% split default (Compact 40% / Large 58%), corrected Auto DPI so AA rail/icons shrink, dashboard fills portrait area; Android Auto advanced settings (resolution/fps/DPI + portrait DPI/margins/codec/audio/mic/touch calibration/EV/diagnostics copy/reset) in Settings -> Navigation
 
-Download from the site (APK stored as split base64 parts under `downloads/`, reconstructed in browser; verify SHA-256 after download).
+Download the single APK from GitHub Releases: https://github.com/stivelyr/motopanel/releases/download/v26/MotoPanel-v1-4-0-native-phase2-v26-debug.apk (verify SHA-256 after download).

@@ -385,7 +385,7 @@ footer a{color:var(--blue);text-decoration:none}
       <a href="#docs">Docs</a>
       <a href="#changelog">Changelog</a>
     </nav>
-    <a class="nav-dl" href="#download" onclick="downloadApk(event)">Download</a>
+    <a class="nav-dl" href="https://github.com/stivelyr/motopanel/releases/download/v26/MotoPanel-v1-4-0-native-phase2-v26-debug.apk">Download</a>
   </div>
 </header>
 
@@ -397,7 +397,7 @@ footer a{color:var(--blue);text-decoration:none}
     <h1>Moto<span>Panel</span></h1>
     <p class="hero-line">MotoPanel is a full-screen dashboard for electric motorcycles. It connects to a universal Fardriver controller over Bluetooth and shows live speed, battery, and ride data at a glance.</p>
     <div class="hero-cta">
-      <a class="btn btn-blue" href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">Download v25</a>
+      <a class="btn btn-blue" href="https://github.com/stivelyr/motopanel/releases" target="_blank" rel="noopener">Download v26</a>
       <a class="btn btn-ghost" href="#features">Try the live dashboard ›</a>
     </div>
     <div class="hero-meta">Android · 51 MB · app.motopanel.navtheme</div>
@@ -620,7 +620,7 @@ footer a{color:var(--blue);text-decoration:none}
         <span class="eyebrow">Download — Unduh</span>
         <h2>Get MotoPanel.</h2>
         <p class="sub">MotoPanel v1.4.0 native phase 2 — v26 test build (33 MB). Portrait Android Auto smaller (45% split default, Compact 40% / Large 58% in Settings), AA UI shrunk via corrected DPI, dashboard fills portrait area, Android Auto advanced settings (video/DPI/margins/audio/mic/touch calibration/diagnostics/reset). Navigation tab with OpenStreetMap live map + route planner, media + animated borderless synced lyrics. Phone proof pending for portrait AA size. Installs over v25; if you have the old v1.3.60 installed, uninstall it first (different key/package) and back up data.</p>
-        <a class="btn btn-blue" href="#download" onclick="downloadApk(event)">Download MotoPanel v26 APK</a>
+        <a class="btn btn-blue" href="https://github.com/stivelyr/motopanel/releases/download/v26/MotoPanel-v1-4-0-native-phase2-v26-debug.apk">Download MotoPanel v26 APK</a>
         <div class="releases-toggle-wrap">
           <button class="releases-toggle" id="releasesToggle" type="button" aria-expanded="false" aria-controls="releasesPanel">
             Releases <span class="count">Latest</span> <span class="chev" aria-hidden="true">⌄</span>
@@ -650,7 +650,7 @@ footer a{color:var(--blue);text-decoration:none}
             <code class="rel-sha-code">c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0</code>
           </div>
           <div class="rel-actions">
-            <a class="rel-dl" href="#download" onclick="downloadApk(event)">Download</a>
+            <a class="rel-dl" href="https://github.com/stivelyr/motopanel/releases/download/v26/MotoPanel-v1-4-0-native-phase2-v26-debug.apk">Download</a>
             <button class="rel-copy" type="button">Copy SHA-256</button>
             <span class="rel-copy-msg" aria-live="polite"></span>
           </div>
@@ -1077,9 +1077,6 @@ if(copyBtn){
 <li><b>Lyrics</b> — animated, borderless, synced/word lyrics, providers: BetterLyrics, Unison, YouLyPlus, lrc.red, LRCLIB, KuGou, NetEase, QQ, lyrics.ovh, Musixmatch (own key). Provider settings in Settings. v26: portrait AA 45% default + corrected DPI (smaller rail/icons), AA advanced settings. v25: frame-driven smooth lyrics, no blur.</li>
 <li>Tests 474/474. SHA-256 c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0</li></ul><p id="dlStatus"></p></section>
 <script>
-async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<13;p++){const r=await fetch('downloads/MotoPanel-v26.apk.b64.part'+String(p).padStart(2,'0'));if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/13';}
-const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));a.download='MotoPanel-v1-4-0-native-phase2-v26-debug.apk';a.click();if(st)st.textContent='Download started. SHA-256: c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0';
-}catch(err){if(st)st.textContent='Download failed — please retry.';}}
+
 </script></body>
 </html>
