@@ -1077,7 +1077,7 @@ if(copyBtn){
 <li><b>Lyrics</b> — animated, borderless, synced/word lyrics, providers: BetterLyrics, Unison, YouLyPlus, lrc.red, LRCLIB, KuGou, NetEase, QQ, lyrics.ovh, Musixmatch (own key). Provider settings in Settings. v25: frame-driven smooth scroll/sweep, no blur on lines.</li>
 <li>Tests 474/474. SHA-256 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</li></ul><p id="dlStatus"></p></section>
 <script>
-async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<7;p++){const r=await fetch('downloads/MotoPanel-v25.apk.b64.part0'+p);if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/7';}
+async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<14;p++){const r=await fetch('downloads/MotoPanel-v25.apk.b64.part'+String(p).padStart(2,'0'));if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/14';}
 const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));a.download='MotoPanel-v1-4-0-native-phase2-v25-debug.apk';a.click();if(st)st.textContent='Download started. SHA-256: 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5';
 }catch(err){if(st)st.textContent='Download failed — please retry.';}}
