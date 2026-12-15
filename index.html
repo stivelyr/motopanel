@@ -619,8 +619,8 @@ footer a{color:var(--blue);text-decoration:none}
       <div class="reveal">
         <span class="eyebrow">Download — Unduh</span>
         <h2>Get MotoPanel.</h2>
-        <p class="sub">MotoPanel v1.4.0 native phase 2 — v25 test build (33 MB). Portrait Android Auto fix attempt, Navigation tab with OpenStreetMap live map + route planner, media redesign with artwork, animated borderless synced lyrics (all providers), lyrics smoothness + no-blur. Phone proof pending for portrait AA, map and lyrics smoothness. Installs over v24; if you have the old v1.3.60 installed, uninstall it first (different key/package) and back up data.</p>
-        <a class="btn btn-blue" href="#download" onclick="downloadApk(event)">Download MotoPanel v25 APK</a>
+        <p class="sub">MotoPanel v1.4.0 native phase 2 — v26 test build (33 MB). Portrait Android Auto smaller (45% split default, Compact 40% / Large 58% in Settings), AA UI shrunk via corrected DPI, dashboard fills portrait area, Android Auto advanced settings (video/DPI/margins/audio/mic/touch calibration/diagnostics/reset). Navigation tab with OpenStreetMap live map + route planner, media + animated borderless synced lyrics. Phone proof pending for portrait AA size. Installs over v25; if you have the old v1.3.60 installed, uninstall it first (different key/package) and back up data.</p>
+        <a class="btn btn-blue" href="#download" onclick="downloadApk(event)">Download MotoPanel v26 APK</a>
         <div class="releases-toggle-wrap">
           <button class="releases-toggle" id="releasesToggle" type="button" aria-expanded="false" aria-controls="releasesPanel">
             Releases <span class="count">Latest</span> <span class="chev" aria-hidden="true">⌄</span>
@@ -647,7 +647,7 @@ footer a{color:var(--blue);text-decoration:none}
           <p class="rel-note">The combined fix: battery source priority, GPS speed correction, media binding, notifications, and the Android Auto turn-by-turn rail.</p>
           <div class="rel-sha">
             <span class="lab">SHA-256</span>
-            <code class="rel-sha-code">8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</code>
+            <code class="rel-sha-code">c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0</code>
           </div>
           <div class="rel-actions">
             <a class="rel-dl" href="#download" onclick="downloadApk(event)">Download</a>
@@ -672,7 +672,7 @@ footer a{color:var(--blue);text-decoration:none}
       </div>
       <div class="sha reveal">
         <span class="lab">SHA-256 — Latest combined build</span>
-        <code id="shaText">8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</code>
+        <code id="shaText">c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0</code>
         <button class="copy-btn" id="copySha" type="button">Copy SHA-256</button>
         <span class="copy-msg" id="copyMsg"></span>
         <p>Verify the hash after downloading, before you install.</p>
@@ -1074,12 +1074,12 @@ if(copyBtn){
 <li><b>Navigation tab</b> — turn-by-turn lives there, nothing floating over projection; live OpenStreetMap map, destination search, route planner with alternatives, off-route reroute.</li>
 <li><b>Portrait Android Auto</b> — black-screen root causes addressed (stable split/surface, decoder rebind on rotate); phone proof pending.</li>
 <li><b>Media</b> — redesigned control, large artwork + blurred backdrop, seek, swipe cover/lyrics.</li>
-<li><b>Lyrics</b> — animated, borderless, synced/word lyrics, providers: BetterLyrics, Unison, YouLyPlus, lrc.red, LRCLIB, KuGou, NetEase, QQ, lyrics.ovh, Musixmatch (own key). Provider settings in Settings. v25: frame-driven smooth scroll/sweep, no blur on lines.</li>
-<li>Tests 474/474. SHA-256 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5</li></ul><p id="dlStatus"></p></section>
+<li><b>Lyrics</b> — animated, borderless, synced/word lyrics, providers: BetterLyrics, Unison, YouLyPlus, lrc.red, LRCLIB, KuGou, NetEase, QQ, lyrics.ovh, Musixmatch (own key). Provider settings in Settings. v26: portrait AA 45% default + corrected DPI (smaller rail/icons), AA advanced settings. v25: frame-driven smooth lyrics, no blur.</li>
+<li>Tests 474/474. SHA-256 c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0</li></ul><p id="dlStatus"></p></section>
 <script>
-async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<14;p++){const r=await fetch('downloads/MotoPanel-v25.apk.b64.part'+String(p).padStart(2,'0'));if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/14';}
+async function downloadApk(e){if(e)e.preventDefault();const st=document.getElementById('dlStatus');try{let t='';for(let p=0;p<13;p++){const r=await fetch('downloads/MotoPanel-v26.apk.b64.part'+String(p).padStart(2,'0'));if(!r.ok)throw new Error(r.status);t+=(await r.text()).replace(/\s/g,'');if(st)st.textContent='Preparing download '+(p+1)+'/13';}
 const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));a.download='MotoPanel-v1-4-0-native-phase2-v25-debug.apk';a.click();if(st)st.textContent='Download started. SHA-256: 8a73cf41b1d43a8bb3b9cb0eee3e62cbc7104fb27bbab7dd88df6639fc0b9eb5';
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));a.download='MotoPanel-v1-4-0-native-phase2-v26-debug.apk';a.click();if(st)st.textContent='Download started. SHA-256: c70fd092193f053eed14ddc4befc67cfad8458baaedf6f56cda79131016c35f0';
 }catch(err){if(st)st.textContent='Download failed — please retry.';}}
 </script></body>
 </html>
